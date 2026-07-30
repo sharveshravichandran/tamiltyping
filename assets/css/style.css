@@ -1,0 +1,149 @@
+/* TamilTyping - main stylesheet
+   Built on top of Bootstrap 5 variables; adds dark mode + glass cards. */
+
+:root {
+	--tt-radius: 16px;
+	--tt-accent: #1a73e8;
+	--tt-accent-soft: rgba(26, 115, 232, 0.1);
+}
+
+body {
+	font-family: 'Noto Sans Tamil', 'Segoe UI', system-ui, sans-serif;
+	transition: background-color .2s ease, color .2s ease;
+}
+
+/* ---------- Cards / glassmorphism ---------- */
+.tt-card {
+	border: none;
+	border-radius: var(--tt-radius);
+	background: rgba(255, 255, 255, 0.75);
+	backdrop-filter: blur(10px);
+	box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+}
+
+[data-bs-theme="dark"] .tt-card {
+	background: rgba(30, 30, 34, 0.7);
+	box-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+}
+
+/* ---------- Hero ---------- */
+.tt-hero {
+	padding: 4rem 0 2rem;
+	text-align: center;
+}
+
+.tt-hero h1 {
+	font-weight: 700;
+	font-size: clamp(2rem, 5vw, 3.25rem);
+}
+
+.tt-hero p.lead {
+	opacity: .8;
+}
+
+/* ---------- Typing box ---------- */
+#typingBoxWrapper {
+	border-radius: var(--tt-radius);
+	overflow: hidden;
+}
+
+#typingBox {
+	width: 100%;
+	min-height: 240px;
+	font-size: 1.35rem;
+	line-height: 1.9;
+	border: none;
+	resize: vertical;
+	padding: 1.25rem;
+	background: transparent;
+	outline: none;
+}
+
+.tt-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: .5rem;
+	padding: .75rem 1rem;
+	border-top: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+[data-bs-theme="dark"] .tt-toolbar {
+	border-top-color: rgba(255, 255, 255, 0.08);
+}
+
+.tt-counts {
+	font-size: .85rem;
+	opacity: .7;
+}
+
+/* ---------- Virtual keyboard ---------- */
+.tt-vkeyboard {
+	display: grid;
+	grid-template-columns: repeat(12, 1fr);
+	gap: 4px;
+	margin-top: 1rem;
+}
+
+.tt-vkey {
+	border: 1px solid rgba(0, 0, 0, 0.08);
+	border-radius: 8px;
+	background: transparent;
+	padding: .5rem 0;
+	font-size: 1.1rem;
+	cursor: pointer;
+	transition: background-color .15s ease;
+}
+
+.tt-vkey:hover {
+	background: var(--tt-accent-soft);
+}
+
+/* ---------- Dictionary ---------- */
+.tt-dict-result {
+	padding: .75rem 1rem;
+	border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+	cursor: pointer;
+}
+
+.tt-dict-result:hover {
+	background: var(--tt-accent-soft);
+}
+
+.tt-dict-word-tamil {
+	font-size: 1.4rem;
+	font-weight: 600;
+}
+
+/* ---------- Toast ---------- */
+.tt-toast {
+	position: fixed;
+	bottom: 24px;
+	left: 50%;
+	transform: translate(-50%, 20px);
+	background: #1e1e22;
+	color: #fff;
+	padding: .6rem 1.2rem;
+	border-radius: 999px;
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity .2s ease, transform .2s ease;
+	z-index: 2000;
+}
+
+.tt-toast.show {
+	opacity: 1;
+	transform: translate(-50%, 0);
+}
+
+/* ---------- Misc ---------- */
+.tt-badge-soft {
+	background: var(--tt-accent-soft);
+	color: var(--tt-accent);
+	border-radius: 999px;
+	padding: .25rem .75rem;
+	font-size: .8rem;
+}
+
+@media (max-width: 576px) {
+	.tt-vkeyboard { grid-template-columns: repeat(6, 1fr); }
+}
