@@ -6,8 +6,12 @@ defined('BASEPATH') OR exit('No direct script access allowed');
  */
 class Grammar extends ActiveRecord\Model
 {
-	static $table_name = 'grammar';
+	static $table_name = 'grammars';
 
+	    static $attribute_type_map = array(
+			'created_at' => 'string',
+			'updated_at' => 'string'
+		);
 	public static function by_category($category, $limit = 20)
 	{
 		return static::find('all', array(

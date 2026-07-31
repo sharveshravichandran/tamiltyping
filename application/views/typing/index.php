@@ -30,10 +30,11 @@
 	<h2 class="h6 mb-2">Virtual Tamil Keyboard</h2>
 	<div class="tt-vkeyboard">
 		<?php
-		$vkeys = ['அ','ஆ','இ','ஈ','உ','ஊ','எ','ஏ','ஐ','ஒ','ஓ','ஔ','க','ங','ச','ஞ','ட','ண','த','ந','ப','ம','ய','ர','ல','வ','ழ','ள','ற','ன','ஜ','ஷ','ஸ','ஹ','க்ஷ','்'];
-		foreach ($vkeys as $k):
+			$vkeys = ['அ','ஆ','இ','ஈ','உ','ஊ','எ','ஏ','ஐ','ஒ','ஓ','ஔ','க','ங','ச','ஞ','ட','ண','த','ந','ப','ம','ய','ர','ல','வ','ழ','ள','ற','ன','ஜ','ஷ','ஸ','ஹ','க்ஷ','்'];
+			foreach ($vkeys as $k)
+			{		
+				echo '<button type="button" class="tt-vkey" data-char="'. tt_esc($k) .'">'. tt_esc($k) .'</button>';
+			}
 		?>
-			<button type="button" class="tt-vkey" data-char="<?= tt_esc($k) ?>"><?= tt_esc($k) ?></button>
-		<?php endforeach; ?>
 	</div>
 </div>

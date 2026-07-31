@@ -44,7 +44,7 @@ CREATE TABLE `languages` (
 -- ---------------------------------------------------------
 -- typing_history
 -- ---------------------------------------------------------
-CREATE TABLE `typing_history` (
+CREATE TABLE `typing_histories` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `user_id` INT UNSIGNED NULL COMMENT 'NULL for guest sessions',
   `session_id` VARCHAR(64) NULL COMMENT 'guest tracking',
@@ -96,7 +96,7 @@ CREATE TABLE `favorites` (
 -- ---------------------------------------------------------
 -- dictionary
 -- ---------------------------------------------------------
-CREATE TABLE `dictionary` (
+CREATE TABLE `dictionaries` (
   `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `word_tamil` VARCHAR(255) NOT NULL,
   `word_english` VARCHAR(255) NOT NULL,
@@ -136,7 +136,7 @@ CREATE TABLE `daily_words` (
 -- ---------------------------------------------------------
 -- grammar (lessons: grammar, idioms, phrasal verbs etc.)
 -- ---------------------------------------------------------
-CREATE TABLE `grammar` (
+CREATE TABLE `grammars` (
   `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `category` ENUM('grammar','idiom','phrasal_verb','pronunciation','listening','speaking','reading','writing') NOT NULL,
   `title` VARCHAR(255) NOT NULL,
@@ -244,7 +244,7 @@ CREATE TABLE `settings` (
 -- ---------------------------------------------------------
 -- feedback
 -- ---------------------------------------------------------
-CREATE TABLE `feedback` (
+CREATE TABLE `feedbacks` (
   `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `user_id` INT UNSIGNED NULL,
   `name` VARCHAR(150) NULL,

@@ -64,8 +64,19 @@
 document.addEventListener('DOMContentLoaded', function () {
 	var box = document.getElementById('homeTypingPreview');
 	if (!box) return;
+
 	box.addEventListener('input', function () {
-		box.value = window.TamilTransliterator.transliterate(box.value);
+		var raw = box.value;
+		var cursor = box.selectionEnd;
+		var before = raw.slice(0, cursor);
+		var after = raw.slice(cursor);
+		var lastChar = before.slice(-1);
+
+		if (/[\s.,!?;:]/.test(lastChar)) {
+			var converted = window.TamilTransliterator.transliterate(before);
+			box.value = converted + after;
+			box.setSelectionRange(converted.length, converted.length);
+		}
 	});
 });
 </script>

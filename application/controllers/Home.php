@@ -5,15 +5,6 @@ class Home extends MY_Controller
 {
 	public function index()
 	{
-		echo APPPATH . 'models/Analytics.php<br>';
-
-		var_dump(file_exists(APPPATH . 'models/Analytics.php'));
-
-		require_once APPPATH . 'models/Analytics.php';
-
-		var_dump(class_exists('Analytics'));
-
-		exit;
 
 		$data = array(
 			'meta_title' => Setting::get('site_name') . ' - ' . Setting::get('site_tagline'),

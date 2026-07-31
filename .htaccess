@@ -1,19 +1,14 @@
+<IfModule mod_rewrite.c>
 RewriteEngine On
+RewriteBase /
+
+RewriteCond %{REQUEST_URI} ^system.*
+RewriteRule ^(.*)$ /index.php?/$1 [L]
+
+RewriteCond %{REQUEST_URI} ^app.*
+RewriteRule ^(.*)$ /index.php?/$1 [L]
+
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule ^(.*)$ index.php/$1 [L]
-
-# Block direct access to sensitive folders
-RewriteRule ^(application|database|third_party)/ - [F,L]
-
-# Security headers
-<IfModule mod_headers.c>
-	Header set X-Content-Type-Options "nosniff"
-	Header set X-Frame-Options "SAMEORIGIN"
-	Header set Referrer-Policy "strict-origin-when-cross-origin"
+RewriteRule ^(.*)$ index.php?/$1 [L]
 </IfModule>
-
-# Prevent .git / .env exposure
-<FilesMatch "^\.(git|env)">
-	Require all denied
-</FilesMatch>

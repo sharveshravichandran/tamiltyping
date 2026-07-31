@@ -8,17 +8,17 @@ class Setting extends ActiveRecord\Model
 {
 	static $table_name = 'settings';
 
-	private static $cache = null;
+	private static $settings_cache  = null;
 
 	public static function get($key, $default = null)
 	{
-		if (self::$cache === null) {
-			self::$cache = array();
+		if (self::$settings_cache  === null) {
+			self::$settings_cache  = array();
 			foreach (static::find('all') as $row) {
-				self::$cache[$row->setting_key] = $row->setting_value;
+				self::$settings_cache [$row->setting_key] = $row->setting_value;
 			}
 		}
-		return array_key_exists($key, self::$cache) ? self::$cache[$key] : $default;
+		return array_key_exists($key, self::$settings_cache ) ? self::$settings_cache [$key] : $default;
 	}
 
 	public static function set($key, $value)

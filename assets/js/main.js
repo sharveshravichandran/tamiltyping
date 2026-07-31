@@ -31,7 +31,7 @@
 	}
 
 	// -----------------------------------------------------------
-	// Typing box
+	// Typing box (word-boundary conversion + suggestion cycling)
 	// -----------------------------------------------------------
 	function initTypingBox() {
 		const $box = $('#typingBox');
@@ -41,7 +41,9 @@
 		const $wordCount = $('#wordCount');
 		let undoStack = [];
 		let redoStack = [];
-		let debounceTimer = null;
+
+		let lastWord = null;
+		let $panel = null;
 
 		function updateCounts() {
 			const text = $box.val() || '';
@@ -55,27 +57,163 @@
 			redoStack = [];
 		}
 
+		function closePanel() {
+			if ($panel) {
+				$panel.remove();
+				$panel = null;
+			}
+		}
+
+		function openPanel() {
+			if (!lastWord || lastWord.candidates.length < 2) return;
+			closePanel();
+
+			$panel = $('<div class="tt-suggest-panel"></div>');
+			lastWord.candidates.forEach(function (candidate, i) {
+				const $item = $('<div class="tt-suggest-item"></div>')
+					.text(candidate)
+					.toggleClass('active', i === lastWord.idx)
+					.on('mousedown', function (e) {
+						e.preventDefault();
+						chooseCandidate(i);
+					});
+				$panel.append($item);
+			});
+
+			$('body').append($panel);
+			positionPanel();
+		}
+
+		function positionPanel() {
+			if (!$panel) return;
+			const boxOffset = $box.offset();
+			$panel.css({
+				position: 'absolute',
+				top: boxOffset.top + $box.outerHeight(),
+				left: boxOffset.left,
+				zIndex: 1000
+			});
+		}
+
+		function chooseCandidate(i) {
+			if (!lastWord) return;
+			const raw = $box.val();
+			const chosen = lastWord.candidates[i];
+			const before = raw.slice(0, lastWord.start);
+			const after = raw.slice(lastWord.end);
+			const newValue = before + chosen + after;
+
+			pushUndo(raw);
+			$box.val(newValue);
+			lastValue = newValue;
+			lastWord.end = lastWord.start + chosen.length;
+			lastWord.idx = i;
+
+			const caret = lastWord.end;
+			$box[0].setSelectionRange(caret, caret);
+			$box.trigger('focus');
+			updateCounts();
+			closePanel();
+		}
+
 		let lastValue = $box.val();
 
 		$box.on('input', function () {
-			clearTimeout(debounceTimer);
 			const raw = $box.val();
-			const cursorAtEnd = this.selectionEnd === raw.length;
+			const cursor = this.selectionEnd;
 
-			debounceTimer = setTimeout(function () {
+			const before = raw.slice(0, cursor);
+			const after = raw.slice(cursor);
+			const lastCharTyped = before.slice(-1);
+			const justFinishedWord = /[\s.,!?;:]/.test(lastCharTyped);
+
+			closePanel();
+
+			if (justFinishedWord) {
+				const withoutBoundary = before.slice(0, -1);
+				const wordMatch = withoutBoundary.match(/([a-zA-Z]+)$/);
+
 				pushUndo(lastValue);
-				const converted = window.TamilTransliterator.transliterate(raw);
-				$box.val(converted);
-				lastValue = converted;
-				updateCounts();
-				if (cursorAtEnd) {
-					$box[0].setSelectionRange(converted.length, converted.length);
+				const converted = window.TamilTransliterator.transliterate(before);
+				const newValue = converted + after;
+				$box.val(newValue);
+				lastValue = newValue;
+				$box[0].setSelectionRange(converted.length, converted.length);
+
+				if (wordMatch) {
+					const rawWord = wordMatch[1];
+					const candidates = window.TamilTransliterator.getCandidates(rawWord);
+					const wordStartInBefore = wordMatch.index;
+					const convertedPrefix = window.TamilTransliterator.transliterate(before.slice(0, wordStartInBefore));
+					lastWord = {
+						start: convertedPrefix.length,
+						end: convertedPrefix.length + candidates[0].length,
+						candidates: candidates,
+						idx: 0
+					};
+				} else {
+					lastWord = null;
 				}
-			}, 120); // small debounce so mid-word romanization (e.g. "th") has a chance to complete
+			} else {
+				lastValue = raw;
+				lastWord = null;
+			}
+
+			updateCounts();
 		});
+
+		$box.on('keydown', function (e) {
+			if ($panel) {
+				if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+					e.preventDefault();
+					const dir = e.key === 'ArrowDown' ? 1 : -1;
+					const next = (lastWord.idx + dir + lastWord.candidates.length) % lastWord.candidates.length;
+					$panel.children().removeClass('active').eq(next).addClass('active');
+					lastWord.idx = next;
+					return;
+				}
+				if (e.key === 'Enter' || e.key === ' ') {
+					e.preventDefault();
+					chooseCandidate(lastWord.idx);
+					return;
+				}
+				if (e.key === 'Escape') {
+					e.preventDefault();
+					closePanel();
+					return;
+				}
+			}
+
+			if (e.key === 'Backspace' && lastWord && lastWord.candidates.length > 1) {
+				const pos = this.selectionStart;
+				const noSelection = this.selectionStart === this.selectionEnd;
+				if (noSelection && pos === lastWord.end && !$panel) {
+					e.preventDefault();
+					openPanel();
+				}
+			}
+		});
+
+		$box.on('click', function () {
+			if (!lastWord) { closePanel(); return; }
+			const pos = this.selectionStart;
+			if (pos >= lastWord.start && pos <= lastWord.end && lastWord.candidates.length > 1) {
+				openPanel();
+			} else {
+				closePanel();
+			}
+		});
+
+		$box.on('blur', function () {
+			setTimeout(closePanel, 150);
+		});
+
+		$(window).on('resize', positionPanel);
 
 		$('#btnUndo').on('click', function () {
 			if (!undoStack.length) return;
+			closePanel();
+			lastWord = null;
 			redoStack.push($box.val());
 			$box.val(undoStack.pop());
 			lastValue = $box.val();
@@ -84,6 +222,8 @@
 
 		$('#btnRedo').on('click', function () {
 			if (!redoStack.length) return;
+			closePanel();
+			lastWord = null;
 			undoStack.push($box.val());
 			$box.val(redoStack.pop());
 			lastValue = $box.val();
@@ -102,6 +242,7 @@
 				pushUndo($box.val());
 				$box.val($box.val() + text);
 				lastValue = $box.val();
+				lastWord = null;
 				updateCounts();
 			} catch (e) {
 				showToast('Clipboard access denied by browser');
@@ -112,6 +253,8 @@
 			pushUndo($box.val());
 			$box.val('');
 			lastValue = '';
+			lastWord = null;
+			closePanel();
 			updateCounts();
 		});
 
@@ -143,7 +286,6 @@
 			}
 		});
 
-		// Scheme selector - v1 ships phonetic; others are wired for future key-map modules.
 		$('#schemeSelect').on('change', function () {
 			window.TamilTransliterator.setScheme($(this).val());
 		});

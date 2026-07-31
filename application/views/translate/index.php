@@ -30,8 +30,8 @@
 	<ul class="list-unstyled mb-0">
 		<?php foreach ($history as $h): ?>
 			<li class="mb-2 pb-2 border-bottom">
-				<div class="small opacity-75"><?= tt_esc($h->source_lang) ?> → <?= tt_esc($h->target_lang) ?></div>
-				<div><?= tt_esc(mb_substr($h->source_text, 0, 80)) ?> → <?= tt_esc(mb_substr($h->translated_text, 0, 80)) ?></div>
+				<div class="small opacity-75"><?php tt_esc($h->source_lang) ?> → <?php tt_esc($h->target_lang) ?></div>
+				<div><?php tt_esc(mb_substr($h->source_text, 0, 80)) ?> → <?php tt_esc(mb_substr($h->translated_text, 0, 80)) ?></div>
 			</li>
 		<?php endforeach; ?>
 	</ul>

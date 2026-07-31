@@ -6,7 +6,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
  */
 class TypingHistory extends ActiveRecord\Model
 {
-	static $table_name = 'typing_history';
+	static $table_name = 'typing_histories';
 
 	static $belongs_to = array(
 		array('user', 'class_name' => 'User', 'foreign_key' => 'user_id'),

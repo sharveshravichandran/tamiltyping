@@ -7,12 +7,17 @@ defined('BASEPATH') OR exit('No direct script access allowed');
  */
 class Dictionary extends ActiveRecord\Model
 {
-	static $table_name = 'dictionary';
+	static $table_name = 'dictionaries';
 
 	static $validates_presence_of = array(
 		array('word_english'),
 		array('slug'),
 	);
+	    static $attribute_type_map = array(
+        'created_at' => 'string',
+        'updated_at' => 'string'
+    );
+
 
 	/**
 	 * Full-text style search across Tamil word, English word and meaning.
