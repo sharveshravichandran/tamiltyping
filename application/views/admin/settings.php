@@ -21,6 +21,7 @@
 			<option value="none" <?= $settings['translation_provider'] === 'none' ? 'selected' : '' ?>>None (disabled)</option>
 			<option value="google" <?= $settings['translation_provider'] === 'google' ? 'selected' : '' ?>>Google Cloud Translate</option>
 			<option value="libretranslate" <?= $settings['translation_provider'] === 'libretranslate' ? 'selected' : '' ?>>LibreTranslate</option>
+			<option value="mymemory" <?= $settings['translation_provider'] === 'mymemory' ? 'selected' : '' ?>>MyMemory</option>
 		</select>
 	</div>
 	<div class="mb-3">

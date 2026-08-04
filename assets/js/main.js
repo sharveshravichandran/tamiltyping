@@ -8,6 +8,7 @@
 
 	const CSRF_NAME = $('meta[name="csrf-token-name"]').attr('content');
 	const CSRF_HASH = $('meta[name="csrf-token-hash"]').attr('content');
+	const BASE_URL = window.BASE_URL || '/';
 
 	function csrfParam() {
 		const p = {};
@@ -267,7 +268,7 @@
 		});
 
 		$('#btnDownloadPdf').on('click', function () {
-			$.post('/tamil-typing/save', $.extend({ text: $box.val(), format: 'pdf' }, csrfParam()))
+			$.post(BASE_URL + 'tamil-typing/save', $.extend({ text: $box.val(), format: 'pdf' }, csrfParam()))
 				.done(function (resp) {
 					if (resp && resp.download_url) {
 						window.location.href = resp.download_url;
@@ -326,7 +327,7 @@
 			if (q.length < 2) { $results.empty(); return; }
 
 			searchTimer = setTimeout(function () {
-				$.get('/dictionary/search/' + encodeURIComponent(q))
+				$.get(BASE_URL + 'dictionary/search/' + encodeURIComponent(q))
 					.done(function (html) {
 						$results.html(html);
 					});
@@ -351,7 +352,7 @@
 
 			$('#targetText').val('Translating...');
 
-			$.post('/translate/do', payload)
+			$.post(BASE_URL + 'translate/do', payload)
 				.done(function (resp) {
 					if (resp.success) {
 						$('#targetText').val(resp.translated_text);

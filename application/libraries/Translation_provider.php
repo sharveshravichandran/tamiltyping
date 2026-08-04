@@ -1,108 +1,124 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-/**
- * Thin adapter over a real machine-translation API. Building an actual
- * translation model from scratch is out of scope for a hand-written app;
- * this class is the single place to plug in a vendor once you've chosen
- * and funded one. Two common options:
- *
- *   - Google Cloud Translation API (paid, best Tamil quality)
- *   - LibreTranslate (self-hostable, free, lower quality)
- *
- * Set Setting::set('translation_provider', 'google' | 'libretranslate')
- * and Setting::set('translation_api_key', '...') from Admin > Settings,
- * then fill in the matching branch below.
- */
 class Translation_provider
 {
-	private $ci;
+	private $CI;
 
 	public function __construct()
 	{
-		$this->ci =& get_instance();
-		$this->ci->load->helper('response_helper');
+		$this->CI =& get_instance();
 	}
 
+	/**
+	 * Translates text using MyMemory (free, no key required).
+	 * Only supports en<->ta per this project's scope.
+	 *
+	 * @param string $text
+	 * @param string $source_lang 'en', 'ta', or 'auto'
+	 * @param string $target_lang 'en' or 'ta'
+	 * @return array ['success' => bool, 'text' => string|null, 'message' => string|null]
+	 */
 	public function translate($text, $source_lang, $target_lang)
 	{
-		$provider = Setting::get('translation_provider', 'none');
-
-		switch ($provider) {
-			case 'google':
-				return $this->translate_via_google($text, $source_lang, $target_lang);
-			case 'libretranslate':
-				return $this->translate_via_libretranslate($text, $source_lang, $target_lang);
-			default:
-				return array('success' => false, 'message' => 'No translation provider configured.');
+		// MyMemory doesn't support 'auto' - infer direction if needed
+		if ($source_lang === 'auto') {
+			$source_lang = $this->_guess_lang($text, $target_lang);
 		}
-	}
 
-	private function translate_via_google($text, $source_lang, $target_lang)
-	{
-		$api_key = Setting::get('translation_api_key');
-		if (!$api_key) return array('success' => false, 'message' => 'Google Translate API key missing.');
+		if (!in_array($source_lang, array('en', 'ta')) || !in_array($target_lang, array('en', 'ta'))) {
+			return array('success' => false, 'text' => null, 'message' => 'Only English and Tamil are supported.');
+		}
 
-		$url = 'https://translation.googleapis.com/language/translate/v2?key=' . urlencode($api_key);
-		$payload = array(
-			'q' => $text,
-			'target' => $target_lang,
-			'format' => 'text',
+		if ($source_lang === $target_lang) {
+			return array('success' => false, 'text' => null, 'message' => 'Source and target languages must differ.');
+		}
+
+		$langpair = $source_lang . '|' . $target_lang;
+
+		$params = array(
+			'q'        => $text,
+			'langpair' => $langpair,
 		);
-		if ($source_lang !== 'auto') $payload['source'] = $source_lang;
 
-		$ch = curl_init($url);
-		curl_setopt_array($ch, array(
-			CURLOPT_POST => true,
-			CURLOPT_POSTFIELDS => http_build_query($payload),
+		$contact_email = Setting::get('translation_api_key');
+		if ($contact_email) {
+			$params['de'] = $contact_email;
+		}
+
+		$url = 'https://api.mymemory.translated.net/get?' . http_build_query($params);
+
+		$curl = curl_init();
+		curl_setopt_array($curl, array(
+			CURLOPT_URL            => $url,
 			CURLOPT_RETURNTRANSFER => true,
-			CURLOPT_TIMEOUT => 8,
+			CURLOPT_TIMEOUT        => 10,
+			CURLOPT_SSL_VERIFYPEER => true,
 		));
-		$response = curl_exec($ch);
-		$http_code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-		curl_close($ch);
 
-		if ($http_code !== 200 || !$response) {
-			return array('success' => false, 'message' => 'Google Translate request failed.');
+		$response  = curl_exec($curl);
+		$http_code = curl_getinfo($curl, CURLINFO_HTTP_CODE);
+		$curl_err  = curl_error($curl);
+		curl_close($curl);
+
+		if ($curl_err || $http_code !== 200 || !$response)
+		{
+			log_message('error', 'MyMemory request failed: ' . $curl_err . ' HTTP ' . $http_code);
+			return array('success' => false, 'text' => null, 'message' => 'Translation service unavailable.');
 		}
 
 		$data = json_decode($response, true);
-		$translated = $data['data']['translations'][0]['translatedText'] ?? null;
 
-		return $translated
-			? array('success' => true, 'text' => html_entity_decode($translated))
-			: array('success' => false, 'message' => 'Unexpected response from Google Translate.');
+		if (!isset($data['responseData']))
+		{
+			log_message('error', 'MyMemory unexpected response: ' . $response);
+			return array('success' => false, 'text' => null, 'message' => 'Translation failed.');
+		}
+
+		$translated = $data['responseData']['translatedText'] ?? '';
+
+		if (trim($translated) === '' && !empty($data['matches']) && is_array($data['matches']))
+		{
+			$best = null;
+			foreach ($data['matches'] as $match)
+			{
+				if (empty($match['translation']) || trim($match['translation']) === '') {
+					continue;
+				}
+
+				$match_score   = isset($match['match']) ? (float) $match['match'] : 0;
+				$quality_score = is_numeric($match['quality']) ? (float) $match['quality'] : 0;
+
+				if ($best === null
+					|| $match_score > $best['match_score']
+					|| ($match_score === $best['match_score'] && $quality_score > $best['quality_score']))
+				{
+					$best = array(
+						'text'          => $match['translation'],
+						'match_score'   => $match_score,
+						'quality_score' => $quality_score,
+					);
+				}
+			}
+			if ($best !== null) {
+				$translated = $best['text'];
+			}
+		}
+
+		if (trim($translated) === '')
+		{
+			log_message('error', 'MyMemory returned no usable translation: ' . $response);
+			return array('success' => false, 'text' => null, 'message' => 'No translation found for this text.');
+		}
+
+		return array('success' => true, 'text' => $translated, 'message' => null);
 	}
 
-	private function translate_via_libretranslate($text, $source_lang, $target_lang)
+	private function _guess_lang($text, $target_lang)
 	{
-		// Point this at your self-hosted instance, e.g. http://localhost:5000/translate
-		$endpoint = Setting::get('libretranslate_endpoint', 'http://localhost:5000/translate');
-
-		$ch = curl_init($endpoint);
-		curl_setopt_array($ch, array(
-			CURLOPT_POST => true,
-			CURLOPT_POSTFIELDS => json_encode(array(
-				'q' => $text,
-				'source' => $source_lang,
-				'target' => $target_lang,
-				'format' => 'text',
-			)),
-			CURLOPT_HTTPHEADER => array('Content-Type: application/json'),
-			CURLOPT_RETURNTRANSFER => true,
-			CURLOPT_TIMEOUT => 8,
-		));
-		$response = curl_exec($ch);
-		$http_code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-		curl_close($ch);
-
-		if ($http_code !== 200 || !$response) {
-			return array('success' => false, 'message' => 'LibreTranslate request failed.');
+		if (preg_match('/[\x{0B80}-\x{0BFF}]/u', $text)) {
+			return 'ta';
 		}
-
-		$data = json_decode($response, true);
-		return isset($data['translatedText'])
-			? array('success' => true, 'text' => $data['translatedText'])
-			: array('success' => false, 'message' => 'Unexpected response from LibreTranslate.');
+		return 'en';
 	}
 }

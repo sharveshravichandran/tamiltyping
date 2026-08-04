@@ -13,17 +13,23 @@ class Auth extends MY_Controller
 	{
 		if ($this->current_user) redirect('dashboard');
 
-		if ($this->input->method() === 'post') {
+		if ($this->input->method() === 'post') 
+		{
 			$this->form_validation->set_rules('email', 'Email', 'required|valid_email');
 			$this->form_validation->set_rules('password', 'Password', 'required');
 
-			if ($this->form_validation->run()) {
+			if ($this->form_validation->run()) 
+			{
 				$user = User::find('first', array('conditions' => array('email = ?', $this->input->post('email'))));
 
-				if ($user && $user->verify_password($this->input->post('password'))) {
-					if ($user->status !== 'active') {
+				if ($user && password_verify($this->input->post('password'), $user->password)) 
+				{
+					if ($user->status !== 'active') 
+					{
 						$this->session->set_flashdata('error', 'This account is not active.');
-					} else {
+					} 
+					else 
+					{
 						$this->session->set_userdata('user_id', $user->id);
 						$user->last_login_at = date('Y-m-d H:i:s');
 						$user->last_login_ip = $this->input->ip_address();
@@ -31,7 +37,9 @@ class Auth extends MY_Controller
 						redirect('dashboard');
 						return;
 					}
-				} else {
+				} 
+				else 
+				{
 					$this->session->set_flashdata('error', 'Invalid email or password.');
 				}
 			}
@@ -57,6 +65,7 @@ class Auth extends MY_Controller
 				if ($exists) {
 					$this->session->set_flashdata('error', 'An account with this email already exists.');
 				} else {
+
 					$user = new User();
 					$user->name = tt_clean_input($this->input->post('name'));
 					$user->email = strtolower(tt_clean_input($this->input->post('email')));
@@ -64,13 +73,15 @@ class Auth extends MY_Controller
 					$user->role = 'user';
 					$user->status = 'active';
 					$user->created_at = date('Y-m-d H:i:s');
-
 					if ($user->save()) {
-						$this->session->set_userdata('user_id', $user->id);
-						redirect('dashboard');
-						return;
+						echo "Saved successfully<br><br>";
+					$this->session->set_flashdata('success', 'Account created Successfully.');
+					redirect('dashboard');
+					} else {
+					$this->session->set_flashdata('error', 'please try again.');
+					redirect('dashboard');
+					return;
 					}
-					$this->session->set_flashdata('error', 'Could not create account. Please try again.');
 				}
 			}
 		}
@@ -88,13 +99,6 @@ class Auth extends MY_Controller
 		redirect('/');
 	}
 
-	/**
-	 * Google OAuth requires a Google Cloud project + client ID/secret that
-	 * only you can create. This wires the redirect and callback endpoints;
-	 * drop your credentials into application/config/google_oauth.php and
-	 * implement the exchange in application/libraries/Google_oauth.php
-	 * (the standard google/apiclient package works well under CI3).
-	 */
 	public function google_login()
 	{
 		$this->load->library('Google_oauth');

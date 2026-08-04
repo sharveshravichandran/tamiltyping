@@ -12,9 +12,11 @@
 		<div class="tt-card p-4">
 			<h2 class="h6">Recent Typing Sessions</h2>
 			<?php if (empty($recent_typing)): ?><p class="opacity-75 small mb-0">Nothing yet.</p><?php endif; ?>
-			<?php foreach ($recent_typing as $t): ?>
-				<p class="small mb-1 text-truncate"><?= tt_esc($t->output_text) ?></p>
-			<?php endforeach; ?>
+			<?php foreach ($recent_typing as $t)
+			{
+				echo '<p class="small mb-1 text-truncate">'. tt_esc($t->output_text) .'</p>';
+			 } 
+			 ?>
 		</div>
 	</div>
 	<div class="col-md-6">

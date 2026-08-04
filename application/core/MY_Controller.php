@@ -20,8 +20,17 @@ class MY_Controller extends CI_Controller
 	private function _load_current_user()
 	{
 		$user_id = $this->session->userdata('user_id');
-		if ($user_id) {
-			$this->current_user = User::find($user_id);
+		if ($user_id) 
+		{
+			try 
+			{
+				$this->current_user = User::find($user_id);
+			} 
+			catch (\ActiveRecord\RecordNotFound $e) 
+			{
+				$this->session->unset_userdata('user_id');
+				$this->current_user = null;
+			}
 		}
 	}
 

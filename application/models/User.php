@@ -1,10 +1,6 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-/**
- * User model (php-activerecord)
- * Table: users
- */
 class User extends ActiveRecord\Model
 {
 	static $table_name = 'users';
@@ -31,9 +27,12 @@ class User extends ActiveRecord\Model
 	);
 
 	public function set_password($plain)
-	{
-		$this->password = password_hash($plain, PASSWORD_BCRYPT);
-	}
+    {
+        $this->assign_attribute(
+            'password',
+            password_hash($plain, PASSWORD_DEFAULT)
+        );
+    }
 
 	public function verify_password($plain)
 	{

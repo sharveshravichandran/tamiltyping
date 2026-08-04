@@ -9,11 +9,12 @@
 		'title' => $meta_title ?? Setting::get('site_name'),
 		'description' => $meta_description ?? Setting::get('default_meta_description'),
 	)) ?>
-	<link rel="icon" href="<?php base_url('assets/img/favicon.ico') ?>">
+	<link rel="icon" href="<?= base_url('assets/img/favicon.ico') ?>">
 	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 	<link rel="preconnect" href="https://fonts.googleapis.com">
 	<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;600;700&display=swap" rel="stylesheet">
 	<link href="<?= base_url('assets/css/style.css') ?>" rel="stylesheet">
+	<script>window.BASE_URL = "<?= base_url() ?>";</script>
 </head>
 <body>
 
@@ -27,9 +28,9 @@
 			<ul class="navbar-nav me-auto mb-2 mb-lg-0">
 				<li class="nav-item"><a class="nav-link" href="<?= base_url('tamil-typing') ?>">Type Tamil</a></li>
 				<li class="nav-item"><a class="nav-link" href="<?= base_url('translate') ?>">Translate</a></li>
-				<li class="nav-item"><a class="nav-link" href="<?= base_url('dictionary') ?>">Dictionary</a></li>
-				<li class="nav-item"><a class="nav-link" href="<?= base_url('learn-english') ?>">Learn English</a></li>
-				<li class="nav-item"><a class="nav-link" href="<?= base_url('blog') ?>">Blog</a></li>
+				<!-- <li class="nav-item"><a class="nav-link" href="<?php // base_url('dictionary') ?>">Dictionary</a></li>
+				<li class="nav-item"><a class="nav-link" href="<?php // base_url('learn-english') ?>">Learn English</a></li>
+				<li class="nav-item"><a class="nav-link" href="<?php //base_url('blog') ?>">Blog</a></li> -->
 			</ul>
 			<div class="d-flex align-items-center gap-2">
 				<button id="themeToggle" class="btn btn-sm btn-outline-secondary" type="button" aria-label="Toggle dark mode">🌓</button>
@@ -42,7 +43,7 @@
 					else
 					{
 						echo '<a href="'. base_url('login').'" class="btn btn-sm btn-outline-primary">Login</a>';
-						echo '<a href="'. base_url('register') .'" class="btn btn-sm btn-primary">Sign Up</a>';
+						echo '<a href="'. base_url('auth/register') .'" class="btn btn-sm btn-primary">Sign Up</a>';
 					}
 				?>
 			</div>
