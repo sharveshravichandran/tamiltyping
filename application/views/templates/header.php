@@ -5,6 +5,8 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<meta name="csrf-token-name" content="<?= $this->security->get_csrf_token_name() ?>">
 	<meta name="csrf-token-hash" content="<?= $this->security->get_csrf_hash() ?>">
+	<meta name="google-site-verification" content="Lzibg0JOK8oHOAWK_1zsweUmcCrqYBSpBQPb9Sz2SFw" />
+
 	<?php tt_seo_meta(array(
 		'title' => $meta_title ?? Setting::get('site_name'),
 		'description' => $meta_description ?? Setting::get('default_meta_description'),

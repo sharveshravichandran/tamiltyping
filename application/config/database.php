@@ -15,10 +15,10 @@ $query_builder = TRUE;
 
 $db['default'] = array(
 	'dsn'	=> '',
-	'hostname' => '127.0.0.1',
-	'username' => 'root',
+	'hostname' => getenv('DB_HOST'),
+	'username' => getenv('DB_USERNAME'),
 	'password' => '',
-	'database' => 'tamiltyping',
+	'database' => getenv('DB_DATABASE'),
 	'dbdriver' => 'mysqli',
 	'dbprefix' => '',
 	'pconnect' => FALSE,

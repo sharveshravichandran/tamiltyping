@@ -16,6 +16,5 @@
 		</div>
 		<button type="submit" class="btn btn-primary w-100">Sign Up</button>
 	</form>
-	<a href="<?= base_url('auth/google') ?>" class="btn btn-outline-secondary w-100 mt-2">Continue with Google</a>
 	<p class="text-center mt-3 mb-0 small">Already have an account? <a href="<?= base_url('login') ?>">Login</a></p>
 </div>

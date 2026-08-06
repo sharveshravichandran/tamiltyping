@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://tamiltyping.mrwhite.website/sitemap.xml
